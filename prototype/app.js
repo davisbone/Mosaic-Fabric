@@ -224,7 +224,7 @@
     fill: "none", stroke: "#8FF0E4", "stroke-width": 3,
   }, track);
   const roiChip = $("roiChip");
-  roiChip.setAttribute("transform", "translate(372,44)");
+  roiChip.setAttribute("transform", "translate(14,42)");
   const waveBg = svgEl("rect", { x: 14, y: 252, width: 210, height: 46, rx: 10, fill: "#000", opacity: 0.45 });
   $("feedSvg").insertBefore(waveBg, $("feedWave"));
 
@@ -264,6 +264,7 @@
     summary: { pOnesie: 1, pPhone: 1, pCam: 0 },
   };
   const op = (el, v) => { el.style.opacity = v.toFixed(3); };
+  const ROLL_DEG = 35; // baby turns the same way, by the same angle, on the phone and in the camera
 
   function render(t) {
     T = ((t % TOTAL) + TOTAL) % TOTAL;
@@ -415,9 +416,9 @@
     $("hrRaw").style.opacity = (vNet * win(lNet, 0.6, 5, 0.5) * 0.9).toFixed(3);
     // position
     const rollK = vAl * ease((lAl - 0.5) / 0.8);
-    $("posG").setAttribute("transform", `rotate(${-70 * rollK})`);
+    $("posG").setAttribute("transform", `rotate(${ROLL_DEG * rollK}) scale(${1 - 0.3 * rollK},1)`);
     setText($("posTxt"), rolled ? "On side" : "On back");
-    setText($("posS"), rolled ? "Alert sent to care team" : off ? "Via camera" : "Safe sleep position");
+    setText($("posS"), rolled ? `${C.circleName || "Family circle"} alerted` : off ? "Via camera" : "Safe sleep position");
     $("vcP").style.boxShadow = rolled ? "0 0 0 3px #E2A13A inset" : "";
     // movement
     mvBars.forEach((b, k) => { b.style.height = (16 + 84 * act[ORDER[k]]).toFixed(1) + "%"; b.style.background = off ? "#E3D6CD" : act[ORDER[k]] > 0.45 ? "#E5806A" : "#79C2BA"; });
@@ -437,8 +438,7 @@
     $("hypClipR").setAttribute("width", (340 * ease((lSum - 0.3) / 1.6)).toFixed(1));
 
     // ---- camera panel ----
-    const babyRot = 24 * rollK;
-    const bt = `translate(308,148) scale(0.88) rotate(${babyRot})`;
+    const bt = `translate(308,148) scale(0.88) rotate(${ROLL_DEG * rollK}) scale(${1 - 0.3 * rollK},1)`;
     $("baby").setAttribute("transform", bt); track.setAttribute("transform", bt);
     $("babyImg").setAttribute("transform", `translate(0,30) scale(${1 + 0.012 * br}) translate(0,-30)`);
     const trackK = 0.55 + 0.45 * Math.max(vCam, vAl);

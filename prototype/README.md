@@ -4,7 +4,7 @@ A 32-second animated prototype that plays behind the team during the pitch:
 
 1. **Live vitals:** heart rate from the brachial fiber, breathing, skin temperature, position and sleep stage.
 2. **Whole-body AI:** five fibers vote on what a movement was, so a normal startle doesn't trigger a false alarm (56–76% accuracy for one fiber vs. 95% networked; Gupta et al., *Nature* 2025).
-3. **Care team:** the baby rolls onto their side, and a calm alert goes to the chosen caregivers, with a delivery log.
+3. **Family circle:** the baby rolls onto their side, and a calm alert goes to the chosen caregivers, with a delivery log.
 4. **Camera link:** the onesie battery is empty, but the mosaic weave still lets an existing baby camera ("Baby Cam Co.", a made-up brand) read breathing.
 5. **Morning:** the night's sleep stages, plus washable, stretchable and lightweight fiber facts.
 

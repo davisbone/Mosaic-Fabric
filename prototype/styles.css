@@ -130,6 +130,7 @@ body.record #stage { transform: none !important; }
 .tabbar { position: absolute; left: 0; right: 0; bottom: 0; height: 76px; background: rgba(255,250,246,.96); border-top: 1px solid #F0E1D7; display: flex; justify-content: space-around; padding: 10px 10px 0; }
 .tab { display: flex; flex-direction: column; align-items: center; font-size: 11.5px; font-weight: 600; color: #B9A394; gap: 2px; }
 .tab span { font-size: 18px; }
+.tab em { font-style: normal; }
 .tab.on { color: var(--coralDeep); }
 .evt { position: absolute; left: 16px; right: 16px; background: #fff; border-radius: 22px; padding: 14px 16px; box-shadow: 0 14px 40px rgba(90,50,30,.25); border: 2px solid var(--teal); opacity: 0; z-index: 5; }
 #evtCard { top: 560px; }

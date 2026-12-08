@@ -26,6 +26,10 @@ window.MOSAIC_CONFIG = {
     room: "Nursery",
   },
 
+  // Name for the people who get alerts (parents, grandparents, nanny...).
+  // Used on the tab bar, the alert sheet and the morning summary.
+  circleName: "Family circle",
+
   // Show the caption line along the bottom? (true / false)
   showCaptions: true,
   // Show the 1–5 scene chips in the top-right? (true / false)
@@ -62,7 +66,7 @@ window.MOSAIC_CONFIG = {
       id: "alerts",
       clock: "2:14",   // time shown on the phone
       duration: 6.5,
-      chip: "Care team",
+      chip: "Family circle",
       caption: "Rolled onto side → a calm alert to the caregivers you choose, with a full delivery log",
     },
     {
