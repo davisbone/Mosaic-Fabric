@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---- Mosaic Fabric: private course materials (keep out of git) ----
+.DS_Store
+/A single-fibre computer enables textile networks and distributed inference (Nature).pdf
+/ChatGPT-Revised-Generated-Prototype-V3-Wide.png
+/Mosaic-Fabric-Development-Arc.png
+# Drop any future reference files here; this folder is ignored
+/materials/
+# Rendered videos (large; upload to Google Drive instead)
+/prototype/out/

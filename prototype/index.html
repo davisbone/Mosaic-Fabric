@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mosaic Fabric — App Prototype</title>
+<meta name="claude:search" content="An animated, self-playing app prototype for a smart baby onesie woven with computing fibers. It shows a phone app with live heart rate, breathing, skin temperature, position and sleep stages, a fiber network that votes on whole-body movement, caregiver alerts, and a linked baby-camera view that reads breathing from the patterned fabric. Warm blush and coral palette; press Space to pause and arrow keys to step through scenes.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="viewport">
+<div id="stage">
+
+  <!-- ===== Header ===== -->
+  <header id="hdr">
+    <div class="brand">
+      <span class="wordmark" data-bind="brand.name">Mosaic Fabric</span>
+      <span class="tag" data-bind="brand.tagline">App prototype</span>
+    </div>
+    <div id="chips"></div>
+  </header>
+
+  <!-- ===== Left: onesie + fiber network ===== -->
+  <section id="pOnesie" class="panel">
+    <div class="ptitle"><span class="dot coral"></span>The onesie · <b>5 computing fibers</b> woven into the fabric</div>
+    <svg id="onesieSvg" viewBox="-130 -30 952 820">
+      <defs>
+        <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="6" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <radialGradient id="hubGrad"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#79C2BA"/></radialGradient>
+      </defs>
+      <image href="assets/onesie.png" x="0" y="0" width="692" height="750"/>
+      <g id="shimmer"></g>
+      <g id="fibers"></g>
+      <g id="links"></g>
+      <g id="packets"></g>
+      <g id="nodes"></g>
+      <g id="hub">
+        <circle id="hubHalo" cx="346" cy="250" r="40" fill="#79C2BA" opacity=".25"/>
+        <circle cx="346" cy="250" r="32" fill="url(#hubGrad)" stroke="#3B958C" stroke-width="4"/>
+        <text id="hubText" x="346" y="259" text-anchor="middle" class="hubtxt">AI</text>
+      </g>
+      <g id="callouts"></g>
+    </svg>
+
+    <div id="netCard" class="card">
+      <div class="cardHead">
+        <span id="netTitle">Fiber network · live</span>
+        <span id="netBadge" class="badge teal">On-body AI</span>
+      </div>
+      <div id="netRows"></div>
+      <div id="consensus">
+        <div class="cLabel" id="cLabel">Network consensus</div>
+        <div class="cRow"><span id="cText">Asleep · calm</span><span id="cPct"></span></div>
+      </div>
+      <div id="netCompare">
+        <div class="cmp"><span class="cmpBig muted" id="cmpSingle">56–76%</span><span>one fiber alone</span></div>
+        <div class="cmpArrow">→</div>
+        <div class="cmp"><span class="cmpBig teal" id="cmpNet">95%</span><span>fibers networked</span></div>
+        <div class="cite" id="cmpCite"></div>
+      </div>
+      <div id="facts"></div>
+    </div>
+  </section>
+
+  <!-- ===== Center: iPhone running the Mosaic app ===== -->
+  <section id="pPhone" class="panel">
+    <div id="phone">
+      <div id="screen">
+        <div class="island"></div>
+        <div class="statusbar"><span id="sbTime">2:11</span><span class="sbIcons">
+          <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+          <svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor"/><rect x="2" y="2" width="16" height="8" rx="2"/><rect x="23.5" y="4" width="2" height="4" rx="1"/></svg>
+        </span></div>
+
+        <!-- LIVE VIEW -->
+        <div id="liveView" class="view">
+          <div class="appHdr">
+            <div>
+              <div class="eyebrow">MOSAIC FABRIC</div>
+              <div class="h1">Nursery</div>
+            </div>
+            <div class="pillBatt"><span id="battIcon" class="battIcon"><i id="battFill"></i></span><span id="battTxt">Onesie 82%</span></div>
+          </div>
+
+          <div id="hero" class="hero">
+            <svg class="moon" id="heroIc" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+            <div>
+              <div class="heroT" id="heroT">Sleeping peacefully</div>
+              <div class="heroS" id="heroS">Quiet sleep · asleep 2h 11m</div>
+            </div>
+          </div>
+
+          <div class="grid">
+            <div class="vc" id="vcHR">
+              <div class="vl"><svg viewBox="0 0 24 24" class="ic coral"><path d="M12 21s-7.5-4.6-9.5-9.4C1.1 8.1 3.3 4.5 6.9 4.5c2 0 3.6 1.1 5.1 3 1.5-1.9 3.1-3 5.1-3 3.6 0 5.8 3.6 4.4 7.1C19.5 16.4 12 21 12 21z"/></svg>Heart rate</div>
+              <div class="vv"><span id="hrV">128</span><small>bpm</small></div>
+              <svg class="spark" viewBox="0 0 150 34" preserveAspectRatio="none"><path id="hrRaw" class="raw"/><path id="hrLine" class="line coral"/></svg>
+              <div class="vs" id="hrS">Brachial fiber · upper arm</div>
+            </div>
+            <div class="vc" id="vcRR">
+              <div class="vl"><svg viewBox="0 0 24 24" class="ic teal"><path d="M4 12c2-6 4-6 6 0s4 6 6 0 4-6 4-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>Breathing</div>
+              <div class="vv"><span id="rrV">38</span><small>/min</small></div>
+              <svg class="spark" viewBox="0 0 150 34" preserveAspectRatio="none"><path id="rrLine" class="line teal"/></svg>
+              <div class="vs" id="rrS">Chest fiber</div>
+            </div>
+            <div class="vc" id="vcT">
+              <div class="vl"><svg viewBox="0 0 24 24" class="ic amber"><path d="M14 14.8V5a2 2 0 1 0-4 0v9.8a4 4 0 1 0 4 0z"/></svg>Skin temp</div>
+              <div class="vv"><span id="tV">97.9</span><small id="tU">°F</small></div>
+              <div class="tempBar"><i id="tMark"></i></div>
+              <div class="vs" id="tS">Comfortable</div>
+            </div>
+            <div class="vc" id="vcP">
+              <div class="vl"><svg viewBox="0 0 24 24" class="ic ink"><circle cx="12" cy="5" r="3"/><rect x="8" y="9" width="8" height="11" rx="3"/></svg>Position</div>
+              <div class="posWrap">
+                <svg id="posIcon" viewBox="-30 -30 60 60" class="posIcon">
+                  <g id="posG"><ellipse cx="0" cy="-17" rx="8" ry="8" class="pskin"/><rect x="-10" y="-9" width="20" height="26" rx="8" class="pbody"/><rect x="-19" y="-7" width="8" height="16" rx="4" class="pbody"/><rect x="11" y="-7" width="8" height="16" rx="4" class="pbody"/></g>
+                </svg>
+                <div class="posTxt" id="posTxt">On back</div>
+              </div>
+              <div class="vs" id="posS">Safe sleep position</div>
+            </div>
+          </div>
+
+          <div class="mv card2" id="mvCard">
+            <div class="mvHead"><span>Whole-body movement</span><span id="mvState" class="mvState">Calm</span></div>
+            <div id="mvBars"></div>
+          </div>
+
+          <div id="slot" class="card2 slot">
+            <div id="slotCam" class="slotIn">
+              <div class="thumb"><img src="assets/onesie.png" alt=""><span class="live">LIVE</span></div>
+              <div><div class="sT" data-bind="partner.name">Baby Cam Co.</div><div class="sS">Camera linked · tap for live view</div></div>
+              <div class="chev">›</div>
+            </div>
+          </div>
+
+          <!-- scene 2 event card -->
+          <div id="evtCard" class="evt">
+            <div class="evtTop"><span class="evtIc">✓</span><div><div class="evtT" id="evtT">Startle reflex</div><div class="evtS" id="evtS">Normal movement · no alert</div></div></div>
+            <div class="evtRow"><span>5 fibers agreed</span><b id="evtPct">95%</b></div>
+            <div class="evtRow"><span>Heart-rate motion artifact</span><b class="tealT">Filtered</b></div>
+          </div>
+
+          <!-- scene 4 camera-backup card -->
+          <div id="camCard" class="evt camEvt">
+            <div class="evtTop"><span class="evtIc tealBg">◎</span><div><div class="evtT">Camera backup on</div><div class="evtS">Onesie battery empty · breathing read from the mosaic weave</div></div></div>
+          </div>
+
+          <div class="tabbar">
+            <div class="tab on" id="tabLive"><span>●</span>Live</div>
+            <div class="tab" id="tabSleep"><span>☾</span>Sleep</div>
+            <div class="tab"><span>◎</span>Camera</div>
+            <div class="tab"><span>☺</span>Care team</div>
+          </div>
+        </div>
+
+        <!-- SUMMARY VIEW -->
+        <div id="sumView" class="view">
+          <div class="appHdr">
+            <div><div class="eyebrow">MOSAIC FABRIC</div><div class="h1">Good morning</div></div>
+          </div>
+          <div class="sumHero">
+            <div class="eyebrow2" id="sumDate">Last night</div>
+            <div class="sumBig" id="sumTotal">9h 48m</div>
+            <div class="sumSub" id="sumNote">Calm night</div>
+          </div>
+          <div class="card2 hyp">
+            <div class="hypHead"><span>Sleep stages</span><span class="legend"><i class="lg awake"></i>Awake <i class="lg active"></i>Active <i class="lg quiet"></i>Quiet</span></div>
+            <svg id="hypSvg" viewBox="0 0 340 120"></svg>
+            <div class="hypAxis"><span id="hypStart">7:30 PM</span><span id="hypEnd">6:45 AM</span></div>
+          </div>
+          <div class="sumStats">
+            <div class="ss"><b id="ssHR">126</b><span>avg bpm</span></div>
+            <div class="ss"><b id="ssRR">37</b><span>avg breaths</span></div>
+            <div class="ss"><b id="ssW">2</b><span>wakings</span></div>
+          </div>
+          <div class="card2 shareRow"><span>Shared with care team</span><span class="tealT" id="shareN">4 people ✓</span></div>
+          <div class="card2 shareRow"><span>Onesie · charging for tonight</span><span class="tealT">Wash-safe ✓</span></div>
+          <div class="tabbar">
+            <div class="tab"><span>●</span>Live</div>
+            <div class="tab on"><span>☾</span>Sleep</div>
+            <div class="tab"><span>◎</span>Camera</div>
+            <div class="tab"><span>☺</span>Care team</div>
+          </div>
+        </div>
+
+        <!-- scene 3 overlays -->
+        <div id="banner" class="banner">
+          <div class="bIc">MF</div>
+          <div class="bBody"><div class="bTop"><b>Mosaic Fabric</b><span id="bTime">2:14 AM</span></div>
+            <div class="bT" id="bT">Rolled onto side</div><div class="bS" id="bS">Breathing steady. Tap to view camera.</div></div>
+        </div>
+        <div id="sheet" class="sheet">
+          <div class="grab"></div>
+          <div class="shHead"><span>Care team</span><span class="shSub">Alert delivery log</span></div>
+          <div id="cgRows"></div>
+          <div class="audit">Logged 2:14:07 AM · settings editable per caregiver</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Right: partner camera app + integration ===== -->
+  <section id="pCam" class="panel">
+    <div class="ptitle"><span class="dot teal"></span>Works with your <b>existing baby camera</b></div>
+    <div id="tablet">
+      <div id="tScreen">
+        <div class="pBar">
+          <span class="pLogo"><i></i><span data-bind="partner.name">Baby Cam Co.</span></span>
+          <span class="pRoom"><span class="liveDot"></span>LIVE · <span data-bind="partner.room">Nursery</span></span>
+        </div>
+        <div id="feed">
+          <svg id="feedSvg" viewBox="0 0 616 312">
+            <defs>
+              <filter id="ir"><feColorMatrix type="matrix" values=".33 .33 .33 0 0  .36 .36 .36 0 0  .33 .33 .33 0 0  0 0 0 1 0"/></filter>
+              <radialGradient id="vign" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".65"/></radialGradient>
+              <pattern id="sheetPat" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="#8d8f8c"/><circle cx="14" cy="14" r="2" fill="#9c9e9b"/></pattern>
+            </defs>
+            <rect width="616" height="312" fill="#5d5f5c"/>
+            <rect x="70" y="12" width="476" height="288" rx="10" fill="url(#sheetPat)"/>
+            <g id="slats" opacity=".55"></g>
+            <g id="baby" filter="url(#ir)">
+              <g id="babyBody">
+                <image id="babyImg" href="assets/onesie.png" x="-104" y="-56" width="208" height="225"/>
+                <!-- head -->
+                <ellipse cx="0" cy="-78" rx="40" ry="43" fill="#E9C3A6"/>
+                <path d="M-14 -76 q5 4 10 0 M4 -76 q5 4 10 0" stroke="#7a5a48" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+                <path d="M-5 -60 q5 3 10 0" stroke="#b07f66" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <ellipse cx="-31" cy="-82" rx="6" ry="9" fill="#dfb497"/><ellipse cx="31" cy="-82" rx="6" ry="9" fill="#dfb497"/>
+                <!-- hands -->
+                <circle cx="-86" cy="34" r="11" fill="#E9C3A6"/><circle cx="86" cy="34" r="11" fill="#E9C3A6"/>
+              </g>
+            </g>
+            <g id="track"></g>
+            <rect width="616" height="312" fill="url(#vign)"/>
+            <text x="14" y="26" class="osd" id="osdTime">02:11:32</text>
+            <text x="602" y="26" class="osd" text-anchor="end">IR ◐  68°F</text>
+            <g id="roiChip">
+              <rect x="0" y="0" width="230" height="30" rx="15" fill="#3B958C"/>
+              <text x="115" y="20" text-anchor="middle" class="chipTxt" id="roiTxt">Breathing 38/min · weave</text>
+            </g>
+            <polyline id="feedWave" fill="none" stroke="#9fe3da" stroke-width="2.5" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="pStrip">
+          <div class="psBrand"><span class="mfMark">MF</span>Mosaic Fabric<span id="psConn" class="psConn">● Connected</span></div>
+          <div class="psVals">
+            <div><b id="psHR">128</b><span>bpm</span></div>
+            <div><b id="psRR">38</b><span>breaths</span></div>
+            <div><b id="psT">97.9°</b><span>skin</span></div>
+            <div><b id="psPos">Back</b><span>position</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="intCard" class="card">
+      <div class="cardHead"><span>Two ways to see every breath</span></div>
+      <div class="src" id="srcFiber">
+        <span class="srcDot"></span>
+        <div><div class="srcT">Active fibers <span class="srcTag" id="srcFiberTag">ON</span></div>
+        <div class="srcS">Heart rate, breathing, temperature, movement, sent over Bluetooth</div></div>
+      </div>
+      <div class="src" id="srcWeave">
+        <span class="srcDot"></span>
+        <div><div class="srcT">Passive mosaic weave <span class="srcTag" id="srcWeaveTag">ON</span></div>
+        <div class="srcS">Its pattern shimmers with each breath, and a camera can read it with no battery</div></div>
+      </div>
+      <div class="cross">
+        <span>Mosaic app</span><span class="xArrow">⇄</span><span data-bind="partner.name">Baby Cam Co.</span>
+        <span class="xSub">live feed in our app · our vitals in theirs</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- connectors across panels -->
+  <svg id="wires" viewBox="0 0 1920 1080">
+    <path id="wireBle" class="wire"/>
+    <path id="wireCam" class="wire tealW"/>
+    <g id="wireBleTag"><rect rx="12" height="24" width="98"/><text>Bluetooth</text></g>
+  </svg>
+
+  <footer id="caption"><span id="capText"></span></footer>
+  <div id="disc" data-bind="brand.disclaimer"></div>
+</div>
+</div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
