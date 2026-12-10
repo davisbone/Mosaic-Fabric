@@ -141,17 +141,50 @@ window.MOSAIC_CONFIG = {
     { big: "<5 g", small: "per fiber computer" },
   ],
 
-  // Palette, matched to the Mosaic Fabric product render.
-  colors: {
-    bg: "#F7E4DA",
-    card: "#FFF9F4",
-    ink: "#4A3B32",
-    muted: "#8E776A",
-    coral: "#E5806A",
-    coralDeep: "#CF6450",
-    teal: "#79C2BA",
-    tealDeep: "#3B958C",
-    sand: "#EBD5C6",
-    amber: "#E2A13A",
+  // ------------------------------------------------------------
+  // COLORWAYS: which onesie + palette to show.
+  // Pick one here, or add ?colorway=mit to the page URL (or #mit),
+  // or export with:  record.py --colorway mit
+  // ------------------------------------------------------------
+  colorway: "original",
+
+  colorways: {
+    // Blush / coral onesie, matched to the original product render.
+    original: {
+      label: "Original",
+      onesieImage: "assets/onesie.png",
+      chestOffset: 0,           // move the chest fiber + hub down (px) if a logo is in the way
+      colors: {
+        bg: "#F7E4DA", bg2: "#FBEDE5", bg3: "#F2D9CD",   // page background gradient
+        card: "#FFF9F4", screen: "#FFF7F2",              // cards, phone screen
+        ink: "#4A3B32", muted: "#8E776A", muted2: "#A88E80",
+        tint: "#FBEEE6", line: "#F3E8E1", sand: "#EBD5C6", sand2: "#CBB8AC",
+        coral: "#E5806A", coralDeep: "#CF6450", coralTint: "#FBE1D9", coralTint2: "#F2B39F", // main accent
+        teal: "#79C2BA", tealDeep: "#3B958C", tealDark: "#2f6f68",                          // "all good" accent
+        tealTint: "#DDF1EE", tealTint2: "#EEF7F5",
+        amber: "#E2A13A", warnTint: "#FCE7CF", warnTint2: "#FDF1E4",                        // alerts
+        fiberBase: "#FFF6EE", off: "#CDBFB6", off2: "#DCD2CB", off3: "#BFB0A6",            // fibers / powered-off
+        shadow: "150,95,70",
+      },
+    },
+
+    // MIT cardinal-red onesie with the woven MIT logo.
+    mit: {
+      label: "MIT",
+      onesieImage: "assets/onesie-mit.png",
+      chestOffset: 64,          // keeps the chest hub below the woven MIT logo
+      colors: {
+        bg: "#F2EEED", bg2: "#FBFAF9", bg3: "#E6DFDD",
+        card: "#FFFFFF", screen: "#FCFAF9",
+        ink: "#2E2426", muted: "#7A6D6F", muted2: "#A0979A",
+        tint: "#F7F1F0", line: "#EFE8E7", sand: "#E6DCDB", sand2: "#CFC4C3",
+        coral: "#A31F34", coralDeep: "#7A1124", coralTint: "#F5DEE1", coralTint2: "#E7B9C0",
+        teal: "#7DB9AE", tealDeep: "#2F7D72", tealDark: "#245F57",
+        tealTint: "#DDEFEB", tealTint2: "#EEF6F4",
+        amber: "#D9982B", warnTint: "#FAE8CC", warnTint2: "#FDF3E5",
+        fiberBase: "#F7F0E6", off: "#C9BDBD", off2: "#DAD1D0", off3: "#B9ACAC",
+        shadow: "80,40,45",
+      },
+    },
   },
 };

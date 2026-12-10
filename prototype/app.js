@@ -31,8 +31,21 @@
     const v = el.dataset.bind.split(".").reduce((o, k) => (o ? o[k] : undefined), C);
     if (v !== undefined) el.textContent = v;
   });
+  // ---------- colorway (palette + onesie image) ----------
+  const qs = new URLSearchParams(location.search);
+  const CW_NAME = [qs.get("colorway"), location.hash.slice(1), C.colorway, "original"]
+    .find((n) => n && C.colorways && C.colorways[n]) || "original";
+  const CW = (C.colorways && C.colorways[CW_NAME]) || { colors: C.colors || {} };
+  const K = { ...((C.colorways && C.colorways.original && C.colorways.original.colors) || {}), ...(CW.colors || {}) };
   const root = document.documentElement.style;
-  for (const [k, v] of Object.entries(C.colors || {})) root.setProperty("--" + k, v);
+  for (const [k, v] of Object.entries(K)) root.setProperty("--" + k, v);
+  document.body.dataset.colorway = CW_NAME;
+  if (CW.onesieImage) {
+    $("onesieImg").setAttribute("href", CW.onesieImage);
+    $("babyImg").setAttribute("href", CW.onesieImage);
+    $("thumbImg").setAttribute("src", CW.onesieImage);
+  }
+  const CHEST = CW.chestOffset || 0;
 
   // ---------- timeline ----------
   let acc = 0;
@@ -80,11 +93,13 @@
   const breath = (t) => Math.sin((2 * Math.PI * C.vitals.breathingRate / 60) * t); // −1..1
 
   // ---------- onesie geometry (coordinates in assets/onesie.png, 692×750) ----------
-  const HUB = { x: 346, y: 246 };
+  const HUB = { x: 346, y: 246 + CHEST };
+  ["hubHalo", "hubCore"].forEach((id) => $(id).setAttribute("cy", HUB.y + 4));
+  $("hubText").setAttribute("y", HUB.y + 13);
   const FIB = {
     rarm:  { p: [[214, 92], [148, 172], [84, 266]], label: "R arm" },
     larm:  { p: [[478, 92], [544, 172], [608, 266]], label: "L arm" },
-    torso: { p: [[192, 258], [346, 232], [500, 258]], label: "Chest" },
+    torso: { p: [[192, 258 + CHEST], [346, 232 + CHEST], [500, 258 + CHEST]], label: "Chest" },
     rleg:  { p: [[270, 470], [258, 590], [250, 700]], label: "R leg" },
     lleg:  { p: [[422, 470], [434, 590], [442, 700]], label: "L leg" },
   };
@@ -98,30 +113,30 @@
   const FV = {};
   for (const id of ORDER) {
     const f = FIB[id], d = qpath(f.p);
-    const glow = svgEl("path", { d, class: "fiberBase", stroke: "#79C2BA", "stroke-width": 20, filter: "url(#glow)", opacity: 0 }, gF);
-    svgEl("path", { d, class: "fiberBase", stroke: "#FFF6EE", "stroke-width": 12 }, gF);
-    const c1 = svgEl("path", { d, class: "fiberBase", stroke: "#E5806A", "stroke-width": 7, "stroke-dasharray": "9 9" }, gF);
-    const c2 = svgEl("path", { d, class: "fiberBase", stroke: "#79C2BA", "stroke-width": 7, "stroke-dasharray": "9 9", "stroke-dashoffset": 9 }, gF);
+    const glow = svgEl("path", { d, class: "fiberBase", stroke: K.teal, "stroke-width": 20, filter: "url(#glow)", opacity: 0 }, gF);
+    svgEl("path", { d, class: "fiberBase", stroke: K.fiberBase, "stroke-width": 12 }, gF);
+    const c1 = svgEl("path", { d, class: "fiberBase", stroke: K.coral, "stroke-width": 7, "stroke-dasharray": "9 9" }, gF);
+    const c2 = svgEl("path", { d, class: "fiberBase", stroke: K.teal, "stroke-width": 7, "stroke-dasharray": "9 9", "stroke-dashoffset": 9 }, gF);
     const beads = [0.18, 0.5, 0.82].map((s, k) => {
       const [x, y] = qpt(f.p, s);
-      const halo = svgEl("circle", { cx: x, cy: y, r: k === 1 ? 26 : 16, fill: "#79C2BA", opacity: 0, filter: "url(#glow)" }, gN);
-      const b = svgEl("circle", { cx: x, cy: y, r: k === 1 ? 12 : 7.5, fill: "#fff", stroke: "#3B958C", "stroke-width": 3.5 }, gN);
+      const halo = svgEl("circle", { cx: x, cy: y, r: k === 1 ? 26 : 16, fill: K.teal, opacity: 0, filter: "url(#glow)" }, gN);
+      const b = svgEl("circle", { cx: x, cy: y, r: k === 1 ? 12 : 7.5, fill: "#fff", stroke: K.tealDeep, "stroke-width": 3.5 }, gN);
       return { x, y, halo, b, main: k === 1 };
     });
     const main = id === "torso" ? [HUB.x - 90, qpt(f.p, 0.22)[1]] : qpt(f.p, 0.5);
-    const link = id === "torso" ? null : svgEl("line", { x1: main[0], y1: main[1], x2: HUB.x, y2: HUB.y, stroke: "#3B958C", "stroke-width": 3, "stroke-dasharray": "3 9", "stroke-linecap": "round", opacity: 0 }, gL);
-    const packet = id === "torso" ? null : svgEl("circle", { r: 9, fill: "#E5806A", stroke: "#fff", "stroke-width": 3, opacity: 0 }, gP);
+    const link = id === "torso" ? null : svgEl("line", { x1: main[0], y1: main[1], x2: HUB.x, y2: HUB.y, stroke: K.tealDeep, "stroke-width": 3, "stroke-dasharray": "3 9", "stroke-linecap": "round", opacity: 0 }, gL);
+    const packet = id === "torso" ? null : svgEl("circle", { r: 9, fill: K.coral, stroke: "#fff", "stroke-width": 3, opacity: 0 }, gP);
     FV[id] = { glow, c1, c2, beads, main, link, packet };
   }
   // Brachial pulse sensor: a coral bead on the upper left arm.
   const BR = qpt(FIB.larm.p, 0.3);
-  const brHalo = svgEl("circle", { cx: BR[0], cy: BR[1], r: 20, fill: "#E5806A", opacity: 0.3 }, gN);
-  svgEl("circle", { cx: BR[0], cy: BR[1], r: 11, fill: "#E5806A", stroke: "#fff", "stroke-width": 4 }, gN);
+  const brHalo = svgEl("circle", { cx: BR[0], cy: BR[1], r: 20, fill: K.coral, opacity: 0.3 }, gN);
+  svgEl("circle", { cx: BR[0], cy: BR[1], r: 11, fill: K.coral, stroke: "#fff", "stroke-width": 4 }, gN);
   // Battery bead sealed in the right-leg fiber.
   const BAT = qpt(FIB.rleg.p, 0.12);
   const batG = svgEl("g", { transform: `translate(${BAT[0]},${BAT[1]})` }, gN);
-  svgEl("rect", { x: -11, y: -20, width: 22, height: 40, rx: 7, fill: "#FFF6EE", stroke: "#4A3B32", "stroke-width": 3.5 }, batG);
-  const batFill = svgEl("rect", { x: -6, y: -15, width: 12, height: 30, rx: 3, fill: "#3B958C" }, batG);
+  svgEl("rect", { x: -11, y: -20, width: 22, height: 40, rx: 7, fill: K.fiberBase, stroke: K.ink, "stroke-width": 3.5 }, batG);
+  const batFill = svgEl("rect", { x: -6, y: -15, width: 12, height: 30, rx: 3, fill: K.tealDeep }, batG);
 
   // Mosaic shimmer stitches (shown when the camera reads the weave).
   const R = rng(7);
@@ -132,7 +147,7 @@
   while (stitches.length < 150) {
     const x = 190 + R() * 312, y = 100 + R() * 600;
     if (!inside(x, y)) continue;
-    const col = ["#E5806A", "#79C2BA", "#FFFFFF", "#F2B39F"][Math.floor(R() * 4)];
+    const col = [K.coral, K.teal, "#FFFFFF", K.coralTint2][Math.floor(R() * 4)];
     const e = svgEl("rect", { x: x - 9, y: y - 4, width: 18, height: 8, rx: 4, fill: col, opacity: 0 }, gS);
     stitches.push({ e, x, y, ph: R() * 6.28 });
   }
@@ -141,8 +156,8 @@
   function tag(parent, x, y, text, opts = {}) {
     const g = svgEl("g", { transform: `translate(${x},${y})` }, parent);
     const fs = opts.fs || 30, w = text.length * fs * 0.54 + 34;
-    svgEl("rect", { x: 0, y: -fs * 0.95, width: w, height: fs * 1.55, rx: fs * 0.77, fill: opts.fill || "#FFF9F4", stroke: opts.stroke || "#E5806A", "stroke-width": 3 }, g);
-    const tx = svgEl("text", { x: 17, y: fs * 0.12, "font-size": fs, "font-weight": 700, fill: opts.color || "#4A3B32", "font-family": "Avenir Next, Avenir, Nunito, Segoe UI, sans-serif" }, g);
+    svgEl("rect", { x: 0, y: -fs * 0.95, width: w, height: fs * 1.55, rx: fs * 0.77, fill: opts.fill || K.card, stroke: opts.stroke || K.coral, "stroke-width": 3 }, g);
+    const tx = svgEl("text", { x: 17, y: fs * 0.12, "font-size": fs, "font-weight": 700, fill: opts.color || K.ink, "font-family": "Avenir Next, Avenir, Nunito, Segoe UI, sans-serif" }, g);
     tx.textContent = text;
     return { g, w };
   }
@@ -152,8 +167,8 @@
     { anchor: BAT, at: [-125, 560], text: "Sealed battery" },
   ].map((c) => {
     const g = svgEl("g", { opacity: 0 }, gC);
-    svgEl("line", { x1: c.anchor[0], y1: c.anchor[1], x2: c.at[0] + 30, y2: c.at[1], stroke: "#4A3B32", "stroke-width": 2.5 }, g);
-    svgEl("circle", { cx: c.anchor[0], cy: c.anchor[1], r: 6, fill: "#4A3B32" }, g);
+    svgEl("line", { x1: c.anchor[0], y1: c.anchor[1], x2: c.at[0] + 30, y2: c.at[1], stroke: K.ink, "stroke-width": 2.5 }, g);
+    svgEl("circle", { cx: c.anchor[0], cy: c.anchor[1], r: 6, fill: K.ink }, g);
     tag(g, c.at[0], c.at[1], c.text);
     return g;
   });
@@ -193,10 +208,10 @@
   setText($("hypStart"), S.start); setText($("hypEnd"), S.end);
   const hyp = $("hypSvg");
   const totalMin = S.hypnogram.reduce((a, [, m]) => a + m, 0);
-  const LV = { awake: 16, active: 56, quiet: 96 }, COL = { awake: "#E2A13A", active: "#E5806A", quiet: "#3B958C" };
+  const LV = { awake: 16, active: 56, quiet: 96 }, COL = { awake: K.amber, active: K.coral, quiet: K.tealDeep };
   svgEl("clipPath", { id: "hypClip" }, hyp).appendChild(svgEl("rect", { id: "hypClipR", x: 0, y: 0, width: 0, height: 120 }));
   const hg = svgEl("g", { "clip-path": "url(#hypClip)" }, hyp);
-  for (const y of Object.values(LV)) svgEl("line", { x1: 0, x2: 340, y1: y + 7, y2: y + 7, stroke: "#F3E7DF", "stroke-width": 1.5 }, hg);
+  for (const y of Object.values(LV)) svgEl("line", { x1: 0, x2: 340, y1: y + 7, y2: y + 7, stroke: K.line, "stroke-width": 1.5 }, hg);
   let x = 0, prevY = null, step = "";
   for (const [st, m] of S.hypnogram) {
     const w = (m / totalMin) * 340, y = LV[st];
@@ -204,7 +219,7 @@
     step += prevY === null ? `M${x} ${y + 7}` : ` L${x} ${y + 7}`;
     step += ` L${x + w} ${y + 7}`; prevY = y; x += w;
   }
-  svgEl("path", { d: step, fill: "none", stroke: "#4A3B32", "stroke-width": 1.2, opacity: 0.35 }, hg);
+  svgEl("path", { d: step, fill: "none", stroke: K.ink, "stroke-width": 1.2, opacity: 0.35 }, hg);
 
   // ---------- camera feed ----------
   const slats = $("slats");
@@ -307,12 +322,12 @@
       const f = FV[id], a = act[id];
       f.glow.setAttribute("opacity", (0.15 + 0.85 * a) * fiberOn);
       const grey = 1 - fiberOn;
-      f.c1.setAttribute("stroke", grey > 0.5 ? "#CDBFB6" : "#E5806A");
-      f.c2.setAttribute("stroke", grey > 0.5 ? "#DCD2CB" : "#79C2BA");
+      f.c1.setAttribute("stroke", grey > 0.5 ? K.off : K.coral);
+      f.c2.setAttribute("stroke", grey > 0.5 ? K.off2 : K.teal);
       for (const b of f.beads) {
         b.halo.setAttribute("opacity", (a * 0.9) * fiberOn);
         const uncertain = voteK > 0.5 && consK < 0.5 && NETF[id] && NETF[id].conf < 60;
-        b.b.setAttribute("stroke", grey > 0.5 ? "#BFB0A6" : uncertain ? "#E5806A" : "#3B958C");
+        b.b.setAttribute("stroke", grey > 0.5 ? K.off3 : uncertain ? K.coral : K.tealDeep);
       }
       if (f.link) {
         f.link.setAttribute("opacity", (0.2 * fiberOn + 0.8 * voteK) * (1 - vSum));
@@ -333,7 +348,7 @@
     brHalo.setAttribute("opacity", 0.35 * fiberOn);
     batFill.setAttribute("height", 30 * (fiberOn > 0.5 ? 0.8 : 0.04));
     batFill.setAttribute("y", -15 + 30 * (1 - (fiberOn > 0.5 ? 0.8 : 0.04)));
-    batFill.setAttribute("fill", fiberOn > 0.5 ? "#3B958C" : "#CF6450");
+    batFill.setAttribute("fill", fiberOn > 0.5 ? K.tealDeep : K.coralDeep);
     // callouts (scene 1, and again in summary)
     const callK = vLive * win(loc("live"), 0.6, byId.live.duration + 1, 0.5);
     callouts.forEach((g, i) => g.setAttribute("opacity", (callK * ease((loc("live") - 0.6 - i * 0.35) / 0.4)).toFixed(3)));
@@ -356,11 +371,11 @@
     else { setText(nt, "Fiber network · live"); setText(nb, "On-body AI"); nb.className = "badge teal"; }
     ORDER.forEach((id, k) => {
       const r = rows[k], nf = NETF[id];
-      let w, txt, col = "#79C2BA";
+      let w, txt, col = K.teal;
       if (vNet > 0.5 && voteK > 0.5 && nf) {
         w = nf.conf / 100; txt = `${nf.guess} ${nf.conf}%`;
-        col = consK > 0.5 ? "#79C2BA" : nf.conf < 60 ? "#E5806A" : "#79C2BA";
-      } else if (vCam > 0.5) { w = 0; txt = "Battery empty"; col = "#CDBFB6"; }
+        col = consK > 0.5 ? K.teal : nf.conf < 60 ? K.coral : K.teal;
+      } else if (vCam > 0.5) { w = 0; txt = "Battery empty"; col = K.off; }
       else {
         w = act[id];
         txt = id === "larm" ? `Pulse ${Math.round(hr)} bpm` : id === "torso" ? `Breaths ${Math.round(rr)}/min` : act[id] > 0.45 ? "Moving" : "Still";
@@ -391,7 +406,7 @@
     // battery pill
     setText($("battTxt"), fiberOn > 0.5 ? "Onesie 82%" : "Onesie 0%");
     $("battFill").style.width = fiberOn > 0.5 ? "80%" : "6%";
-    $("battFill").style.background = fiberOn > 0.5 ? "" : "#CF6450";
+    $("battFill").style.background = fiberOn > 0.5 ? "" : K.coralDeep;
     // vitals
     const off = vCam > 0.5;
     $("vcHR").classList.toggle("off", off); $("vcT").classList.toggle("off", off);
@@ -419,9 +434,9 @@
     $("posG").setAttribute("transform", `rotate(${ROLL_DEG * rollK}) scale(${1 - 0.3 * rollK},1)`);
     setText($("posTxt"), rolled ? "On side" : "On back");
     setText($("posS"), rolled ? `${C.circleName || "Family circle"} alerted` : off ? "Via camera" : "Safe sleep position");
-    $("vcP").style.boxShadow = rolled ? "0 0 0 3px #E2A13A inset" : "";
+    $("vcP").style.boxShadow = rolled ? `0 0 0 3px ${K.amber} inset` : "";
     // movement
-    mvBars.forEach((b, k) => { b.style.height = (16 + 84 * act[ORDER[k]]).toFixed(1) + "%"; b.style.background = off ? "#E3D6CD" : act[ORDER[k]] > 0.45 ? "#E5806A" : "#79C2BA"; });
+    mvBars.forEach((b, k) => { b.style.height = (16 + 84 * act[ORDER[k]]).toFixed(1) + "%"; b.style.background = off ? K.off2 : act[ORDER[k]] > 0.45 ? K.coral : K.teal; });
     setText($("mvState"), off ? "Fibers off" : vNet > 0.5 && lNet > 0.8 ? (consK > 0.5 ? "Startle · normal" : "Analyzing…") : rolled || (vAl > 0.5 && lAl > 0.4) ? "Rolling" : "Calm");
     // event / camera cards
     const evK = vNet * win(lNet, 3.1, byId.network.duration + 1, 0.25);
@@ -491,6 +506,7 @@
     if (e.code === "Space") { if (paused) { paused = false; jump(tPaused); } else { tPaused = t; paused = true; } e.preventDefault(); }
     else if (e.key === "ArrowRight") jump(scenes[(idx + 1) % scenes.length].start + 0.01);
     else if (e.key === "ArrowLeft") jump(scenes[(idx - 1 + scenes.length) % scenes.length].start + 0.01);
+    else if (e.key === "c" || e.key === "C") { const names = Object.keys(C.colorways || {}); location.hash = names[(names.indexOf(CW_NAME) + 1) % names.length]; location.reload(); }
     else if (/^[1-9]$/.test(e.key) && scenes[+e.key - 1]) jump(scenes[+e.key - 1].start + 0.01);
   });
   const loop = () => { render(now()); requestAnimationFrame(loop); };

@@ -10,6 +10,7 @@ Run:
     .venv/bin/python prototype/record.py            # full video, 30 fps
     .venv/bin/python prototype/record.py --loops 2  # play the story twice
     .venv/bin/python prototype/record.py --stills   # one PNG per scene (for review)
+    .venv/bin/python prototype/record.py --colorway mit   # MIT onesie colorway
 """
 import argparse
 import subprocess
@@ -27,14 +28,18 @@ def main():
     ap.add_argument("--fps", type=int, default=30)
     ap.add_argument("--loops", type=int, default=1)
     ap.add_argument("--stills", action="store_true")
-    ap.add_argument("--out", default=str(OUT / "mosaic-fabric-prototype.mp4"))
+    ap.add_argument("--colorway", default="", help="colorway name from config.js, e.g. mit")
+    ap.add_argument("--out", default="")
     a = ap.parse_args()
     OUT.mkdir(exist_ok=True)
+    suffix = (f"-{a.colorway}" if a.colorway else "") + (f"-{a.loops}x" if a.loops > 1 else "")
+    a.out = a.out or str(OUT / f"mosaic-fabric-prototype{suffix}.mp4")
+    query = "?record" + (f"&colorway={a.colorway}" if a.colorway else "")
 
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={"width": 1920, "height": 1080}, device_scale_factor=1)
-        page.goto((HERE / "index.html").as_uri() + "?record")
+        page.goto((HERE / "index.html").as_uri() + query)
         page.wait_for_function("window.MOSAIC && document.fonts.status === 'loaded'")
         page.wait_for_timeout(300)
         total = page.evaluate("window.MOSAIC.TOTAL")
@@ -45,7 +50,7 @@ def main():
             for sid, s, e in scenes:
                 for k, frac in enumerate((0.45, 0.85)):
                     page.evaluate(f"window.renderAt({s + (e - s) * frac})")
-                    path = OUT / f"still-{sid}-{k}.png"
+                    path = OUT / f"still{suffix}-{sid}-{k}.png"
                     stage.screenshot(path=str(path))
                     print(path)
             browser.close()

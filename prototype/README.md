@@ -10,19 +10,21 @@ A 32-second animated prototype that plays behind the team during the pitch:
 
 All data is simulated.
 
+**Two colorways:** `original` (blush/coral) and `mit` (cardinal red with the woven MIT logo). Each one changes the onesie image and the whole palette. Choose one with `colorway` in `config.js`, add `?colorway=mit` or `#mit` to the page URL, or press **C** in the browser preview to switch.
+
 ## Files
 
 | File | What it is |
 |---|---|
-| `config.js` | **Edit this.** All wording, numbers, scene lengths, caregiver names, colors |
+| `config.js` | **Edit this.** All wording, numbers, scene lengths, caregiver names, colorways |
 | `index.html` / `styles.css` / `app.js` | Layout, styling, animation engine |
-| `assets/onesie.png` | Onesie cut out from our product render |
+| `assets/onesie.png`, `assets/onesie-mit.png` | Onesies cut out from our product renders (original and MIT) |
 | `record.py` | Exports the MP4 |
 | `out/` | Rendered video (git-ignored; share it through Google Drive) |
 
 ## Preview
 
-Open `index.html` in Chrome. **Space** pauses, **← / →** step through scenes, **1–5** jump to a scene.
+Open `index.html` in Chrome. **Space** pauses, **← / →** step through scenes, **1–5** jump to a scene, **C** switches colorway.
 
 ## Re-export the video after editing `config.js`
 
@@ -34,7 +36,9 @@ python3 -m venv .venv
 
 # each time (about 3 minutes)
 .venv/bin/python prototype/record.py              # → prototype/out/mosaic-fabric-prototype.mp4
-.venv/bin/python prototype/record.py --loops 2 --out prototype/out/mosaic-fabric-prototype-2x.mp4
+.venv/bin/python prototype/record.py --loops 2   # → …-2x.mp4
+.venv/bin/python prototype/record.py --colorway mit             # → …-mit.mp4
+.venv/bin/python prototype/record.py --colorway mit --loops 2   # → …-mit-2x.mp4
 .venv/bin/python prototype/record.py --stills     # one PNG per scene, for quick review
 ```
 

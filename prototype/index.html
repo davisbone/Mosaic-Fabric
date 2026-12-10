@@ -30,17 +30,17 @@
           <feGaussianBlur stdDeviation="6" result="b"/>
           <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
         </filter>
-        <radialGradient id="hubGrad"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#79C2BA"/></radialGradient>
+        <radialGradient id="hubGrad"><stop offset="0" stop-color="#fff"/><stop offset="1" style="stop-color:var(--teal)"/></radialGradient>
       </defs>
-      <image href="assets/onesie.png" x="0" y="0" width="692" height="750"/>
+      <image id="onesieImg" href="assets/onesie.png" x="0" y="0" width="692" height="750"/>
       <g id="shimmer"></g>
       <g id="fibers"></g>
       <g id="links"></g>
       <g id="packets"></g>
       <g id="nodes"></g>
       <g id="hub">
-        <circle id="hubHalo" cx="346" cy="250" r="40" fill="#79C2BA" opacity=".25"/>
-        <circle cx="346" cy="250" r="32" fill="url(#hubGrad)" stroke="#3B958C" stroke-width="4"/>
+        <circle id="hubHalo" cx="346" cy="250" r="40" style="fill:var(--teal)" opacity=".25"/>
+        <circle id="hubCore" cx="346" cy="250" r="32" fill="url(#hubGrad)" style="stroke:var(--tealDeep)" stroke-width="4"/>
         <text id="hubText" x="346" y="259" text-anchor="middle" class="hubtxt">AI</text>
       </g>
       <g id="callouts"></g>
@@ -132,7 +132,7 @@
 
           <div id="slot" class="card2 slot">
             <div id="slotCam" class="slotIn">
-              <div class="thumb"><img src="assets/onesie.png" alt=""><span class="live">LIVE</span></div>
+              <div class="thumb"><img id="thumbImg" src="assets/onesie.png" alt=""><span class="live">LIVE</span></div>
               <div><div class="sT" data-bind="partner.name">Baby Cam Co.</div><div class="sS">Camera linked · tap for live view</div></div>
               <div class="chev">›</div>
             </div>
