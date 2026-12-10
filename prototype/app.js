@@ -93,7 +93,10 @@
   const breath = (t) => Math.sin((2 * Math.PI * C.vitals.breathingRate / 60) * t); // −1..1
 
   // ---------- onesie geometry (coordinates in assets/onesie.png, 692×750) ----------
-  const HUB = { x: 346, y: 246 + CHEST };
+  // A colorway may supply its own `geometry` (node positions drawn on its render);
+  // otherwise the original fiber layout below is used.
+  const GEO = CW.geometry || null;
+  const HUB = GEO ? { x: GEO.hub[0], y: GEO.hub[1] } : { x: 346, y: 246 + CHEST };
   ["hubHalo", "hubCore"].forEach((id) => $(id).setAttribute("cy", HUB.y + 4));
   $("hubText").setAttribute("y", HUB.y + 13);
   const FIB = {
@@ -109,31 +112,44 @@
     return [u * u * a[0] + 2 * u * s * b[0] + s * s * c[0], u * u * a[1] + 2 * u * s * b[1] + s * s * c[1]];
   };
   const qpath = (p) => `M${p[0]} Q${p[1]} ${p[2]}`;
+  // Smooth path through every node (Catmull-Rom → cubic Bézier).
+  const spath = (P) => {
+    let d = `M${P[0][0]} ${P[0][1]}`;
+    for (let i = 0; i < P.length - 1; i++) {
+      const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)];
+      d += ` C${p1[0] + (p2[0] - p0[0]) / 6} ${p1[1] + (p2[1] - p0[1]) / 6}, ${p2[0] - (p3[0] - p1[0]) / 6} ${p2[1] - (p3[1] - p1[1]) / 6}, ${p2[0]} ${p2[1]}`;
+    }
+    return d;
+  };
   const gF = $("fibers"), gN = $("nodes"), gL = $("links"), gP = $("packets"), gS = $("shimmer"), gC = $("callouts");
   const FV = {};
   for (const id of ORDER) {
-    const f = FIB[id], d = qpath(f.p);
+    const f = FIB[id], nodes = GEO && GEO.fibers[id];
+    const d = nodes ? spath(nodes) : qpath(f.p);
     const glow = svgEl("path", { d, class: "fiberBase", stroke: K.teal, "stroke-width": 20, filter: "url(#glow)", opacity: 0 }, gF);
     svgEl("path", { d, class: "fiberBase", stroke: K.fiberBase, "stroke-width": 12 }, gF);
     const c1 = svgEl("path", { d, class: "fiberBase", stroke: K.coral, "stroke-width": 7, "stroke-dasharray": "9 9" }, gF);
     const c2 = svgEl("path", { d, class: "fiberBase", stroke: K.teal, "stroke-width": 7, "stroke-dasharray": "9 9", "stroke-dashoffset": 9 }, gF);
-    const beads = [0.18, 0.5, 0.82].map((s, k) => {
-      const [x, y] = qpt(f.p, s);
-      const halo = svgEl("circle", { cx: x, cy: y, r: k === 1 ? 26 : 16, fill: K.teal, opacity: 0, filter: "url(#glow)" }, gN);
-      const b = svgEl("circle", { cx: x, cy: y, r: k === 1 ? 12 : 7.5, fill: "#fff", stroke: K.tealDeep, "stroke-width": 3.5 }, gN);
-      return { x, y, halo, b, main: k === 1 };
-    });
-    const main = id === "torso" ? [HUB.x - 90, qpt(f.p, 0.22)[1]] : qpt(f.p, 0.5);
+    const pts = nodes || [0.18, 0.5, 0.82].map((s) => qpt(f.p, s));
+    const mainIdx = nodes ? Math.floor((nodes.length - 1) / 2) : 1;
+    const beads = pts.map(([x, y], k) => {
+      if (nodes && id === "torso" && Math.abs(x - HUB.x) < 8) return null; // the hub sits on this node
+      const big = k === mainIdx;
+      const halo = svgEl("circle", { cx: x, cy: y, r: big ? 26 : 16, fill: K.teal, opacity: 0, filter: "url(#glow)" }, gN);
+      const b = svgEl("circle", { cx: x, cy: y, r: big ? 12 : nodes ? 9 : 7.5, fill: "#fff", stroke: K.tealDeep, "stroke-width": 3.5 }, gN);
+      return { x, y, halo, b, main: big };
+    }).filter(Boolean);
+    const main = id === "torso" ? (nodes ? pts[0] : [HUB.x - 90, qpt(f.p, 0.22)[1]]) : nodes ? pts[mainIdx] : qpt(f.p, 0.5);
     const link = id === "torso" ? null : svgEl("line", { x1: main[0], y1: main[1], x2: HUB.x, y2: HUB.y, stroke: K.tealDeep, "stroke-width": 3, "stroke-dasharray": "3 9", "stroke-linecap": "round", opacity: 0 }, gL);
     const packet = id === "torso" ? null : svgEl("circle", { r: 9, fill: K.coral, stroke: "#fff", "stroke-width": 3, opacity: 0 }, gP);
     FV[id] = { glow, c1, c2, beads, main, link, packet };
   }
   // Brachial pulse sensor: a coral bead on the upper left arm.
-  const BR = qpt(FIB.larm.p, 0.3);
+  const BR = GEO ? GEO.brachial : qpt(FIB.larm.p, 0.3);
   const brHalo = svgEl("circle", { cx: BR[0], cy: BR[1], r: 20, fill: K.coral, opacity: 0.3 }, gN);
   svgEl("circle", { cx: BR[0], cy: BR[1], r: 11, fill: K.coral, stroke: "#fff", "stroke-width": 4 }, gN);
   // Battery bead sealed in the right-leg fiber.
-  const BAT = qpt(FIB.rleg.p, 0.12);
+  const BAT = GEO ? GEO.battery : qpt(FIB.rleg.p, 0.12);
   const batG = svgEl("g", { transform: `translate(${BAT[0]},${BAT[1]})` }, gN);
   svgEl("rect", { x: -11, y: -20, width: 22, height: 40, rx: 7, fill: K.fiberBase, stroke: K.ink, "stroke-width": 3.5 }, batG);
   const batFill = svgEl("rect", { x: -6, y: -15, width: 12, height: 30, rx: 3, fill: K.tealDeep }, batG);

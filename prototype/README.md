@@ -10,7 +10,7 @@ A 32-second animated prototype that plays behind the team during the pitch:
 
 All data is simulated.
 
-**Two colorways:** `original` (blush/coral) and `mit` (cardinal red with the woven MIT logo). Each one changes the onesie image and the whole palette. Choose one with `colorway` in `config.js`, add `?colorway=mit` or `#mit` to the page URL, or press **C** in the browser preview to switch.
+**Two colorways:** `original` (blush/coral) and `mit` (cardinal-red "MIT Future Grad" onesie on a white page). Each one changes the onesie image and the whole palette. Choose one with `colorway` in `config.js`, add `?colorway=mit` or `#mit` to the page URL, or press **C** in the browser preview to switch.
 
 ## Files
 

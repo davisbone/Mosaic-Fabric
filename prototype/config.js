@@ -168,13 +168,26 @@ window.MOSAIC_CONFIG = {
       },
     },
 
-    // MIT cardinal-red onesie with the woven MIT logo.
+    // MIT "Future Grad" cardinal-red onesie on a white page.
     mit: {
       label: "MIT",
       onesieImage: "assets/onesie-mit.png",
-      chestOffset: 64,          // keeps the chest hub below the woven MIT logo
+      // This render has its fibers drawn on it, so the animated nodes sit on
+      // those drawn nodes (pixel positions in onesie-mit.png, 692×750).
+      geometry: {
+        hub: [345, 293],
+        brachial: [553, 173],
+        battery: [250, 473],
+        fibers: {
+          rarm:  [[217, 72], [169, 133], [135, 177], [96, 235]],
+          larm:  [[475, 73], [553, 173], [600, 234]],
+          torso: [[225, 293], [345, 293], [475, 294]],
+          rleg:  [[257, 439], [243, 507], [236, 585], [236, 651]],
+          lleg:  [[427, 441], [445, 508], [448, 590], [448, 651]],
+        },
+      },
       colors: {
-        bg: "#F2EEED", bg2: "#FBFAF9", bg3: "#E6DFDD",
+        bg: "#FFFFFF", bg2: "#FFFFFF", bg3: "#FFFFFF",   // plain white page
         card: "#FFFFFF", screen: "#FCFAF9",
         ink: "#2E2426", muted: "#7A6D6F", muted2: "#A0979A",
         tint: "#F7F1F0", line: "#EFE8E7", sand: "#E6DCDB", sand2: "#CFC4C3",
